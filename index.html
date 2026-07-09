@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>G-Guideline · 규제기준 비교 매트릭스</title>
+<style>
+:root{
+  --teal:#2bbfb0;--teal-dk:#1e9b8e;--teal-lt:#e8f8f7;--teal-line:#b2e5df;
+  --ink:#1a2530;--ink2:#374855;--mut:#6b7e8c;--faint:#a0b0bb;
+  --bg:#f6f8fa;--panel:#ffffff;--line:#e2e8ed;--line2:#edf1f4;
+  --nav:#1c3b5a;--navink:#cce0f0;--navon:rgba(255,255,255,.12);
+  --green:#1f9e6d;--green-bg:#eaf7f2;--green-bd:#9ddec8;
+  --yellow:#c4890e;--yellow-bg:#fef8e7;--yellow-bd:#f5d680;
+  --tag-add:#3368c4;--tag-haz:#c23b2a;--tag-alg:#7a43c0;--tag-mic:#1878a8;--tag-phy:#b07b12;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:'Pretendard','Malgun Gothic',-apple-system,system-ui,sans-serif;
+  background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;font-size:14px;line-height:1.5}
+.layout{display:flex;height:100vh;overflow:hidden}
+aside{width:220px;flex:none;background:var(--nav);color:var(--navink);display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.brand{padding:22px 22px 18px;border-bottom:1px solid rgba(255,255,255,.08)}
+.brand .logo{font-size:18px;font-weight:800;color:#fff;letter-spacing:-.3px}
+.brand .tag{font-size:11px;color:rgba(200,220,240,.6);margin-top:2px}
+.sidenav{padding:12px 0;flex:1}
+.sidenav .section{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:rgba(200,220,240,.4);padding:12px 22px 6px}
+.navbtn{display:flex;align-items:center;gap:9px;padding:10px 22px;font-size:13.5px;font-weight:600;color:var(--navink);cursor:pointer;border-left:3px solid transparent;transition:.12s}
+.navbtn:hover{background:rgba(255,255,255,.06)}
+.navbtn.on{background:var(--navon);border-left-color:var(--teal);color:#fff}
+.sidefooter{padding:14px 22px 22px;margin-top:auto;font-size:11px;color:rgba(200,220,240,.35);line-height:1.7}
+.sidefooter a{color:rgba(140,190,230,.7);text-decoration:none}
+main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.view{display:none;flex:1;flex-direction:column}
+.view.on{display:flex}
+.vtop{padding:26px 32px 20px;background:var(--panel);border-bottom:1px solid var(--line)}
+.vtop h1{font-size:24px;font-weight:800;letter-spacing:-.5px;text-align:center;margin-bottom:20px}
+.filterbar{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px 22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.filterbar .flabel{font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px}
+.filterbar .flabel::before{content:'•';color:var(--teal);font-size:18px}
+select,input.q{background:#fff;border:1px solid var(--line);color:var(--ink);padding:9px 12px;border-radius:7px;font-size:13px;font-family:inherit;outline:none}
+select:focus,input.q:focus{border-color:var(--teal)}
+input.q{flex:1;min-width:200px}
+.searchbtn{background:var(--teal);color:#fff;border:none;padding:9px 20px;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.searchbtn:hover{background:var(--teal-dk)}
+.excelbtn{background:#fff;border:1.5px solid var(--teal);color:var(--teal);padding:9px 16px;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;margin-left:auto;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.excelbtn:hover{background:var(--teal-lt)}
+.gbstrip{padding:10px 32px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.gbstrip .lbl{font-size:11.5px;color:var(--mut);margin-right:4px}
+.gbtab{padding:5px 13px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid var(--line);background:#fff;color:var(--mut);transition:.12s}
+.gbtab:hover{border-color:var(--teal);color:var(--teal)}
+.gbtab.on{color:#fff;border-color:transparent}
+.gbtab.on.t-add{background:var(--tag-add)}.gbtab.on.t-haz{background:var(--tag-haz)}
+.gbtab.on.t-alg{background:var(--tag-alg)}.gbtab.on.t-mic{background:var(--tag-mic)}.gbtab.on.t-phy{background:var(--tag-phy)}
+.gbtab.t-all{color:var(--teal);border-color:var(--teal)}
+.gbtab.on.t-all{background:var(--teal);color:#fff;border-color:transparent}
+.tscroll{overflow:auto;flex:1}
+.tscroll table{border-collapse:collapse;font-size:13px;min-width:700px;width:100%}
+.tscroll thead th{background:#fff;border-bottom:2px solid var(--teal-line);border-right:1px solid var(--line2);padding:0;text-align:center;position:sticky;top:0;z-index:3;white-space:nowrap;font-weight:700}
+.tscroll thead th .thwrap{padding:12px 10px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.tscroll thead th.th-label{text-align:left;min-width:80px;border-right:2px solid var(--teal-line);position:sticky;left:0;z-index:5;background:#fff}
+.tscroll thead th.th-item{text-align:left;min-width:180px;border-right:2px solid var(--teal-line);position:sticky;left:80px;z-index:5;background:#fff}
+.flagcircle{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;border:1.5px solid var(--line);background:#f8f9fa;flex-shrink:0}
+.cname{font-size:12px;font-weight:700;color:var(--ink2)}
+.foodname{font-size:11.5px;font-weight:700;color:var(--ink2);max-width:100px;text-align:center;word-break:keep-all;line-height:1.3}
+tbody tr{border-bottom:1px solid var(--line2)}
+tbody tr:hover td{background:#f3faf9}
+tbody tr:hover td.td-label,tbody tr:hover td.td-item{background:#edf8f7}
+td.td-label{font-size:11.5px;color:var(--mut);border-right:2px solid var(--teal-line);padding:10px 12px;vertical-align:top;white-space:nowrap;background:#fafcfc;position:sticky;left:0;z-index:1}
+td.td-item{padding:10px 14px;border-right:2px solid var(--teal-line);vertical-align:middle;background:#fafcfc;position:sticky;left:80px;z-index:1}
+.item-link{color:var(--teal);font-weight:600;cursor:pointer;font-size:13px}
+.item-link:hover{text-decoration:underline}
+td.td-val{padding:8px 10px;text-align:center;border-right:1px solid var(--line2);vertical-align:top;min-width:180px;max-width:340px}
+.vchip{display:inline-block;padding:6px 10px;border-radius:7px;font-size:12px;font-weight:600;line-height:1.45;max-width:320px;min-width:60px;word-break:break-word;text-align:left;white-space:pre-line}
+.v-g{background:var(--green-bg);color:var(--green);border:1px solid var(--green-bd)}
+.v-y{background:var(--yellow-bg);color:var(--yellow);border:1px solid var(--yellow-bd)}
+.v-none{color:var(--faint);font-size:18px}
+.cnt{padding:8px 32px;font-size:12px;color:var(--mut);border-bottom:1px solid var(--line2)}
+.empty-row td{text-align:center;color:var(--faint);padding:50px;font-size:14px}
+.gbdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.dot-add{background:var(--tag-add)}.dot-haz{background:var(--tag-haz)}.dot-alg{background:var(--tag-alg)}.dot-mic{background:var(--tag-mic)}.dot-phy{background:var(--tag-phy)}
+@media(max-width:760px){aside{width:0;overflow:hidden}}
+
+/* ── 규제 비교 섹션 ── */
+.regsection{border-top:2px solid var(--teal-line);margin-top:0;background:var(--panel)}
+.reg-tabs{display:flex;gap:0;border-bottom:1px solid var(--line);padding:0 32px}
+.reg-tab{padding:13px 22px;font-size:13.5px;font-weight:700;border:none;background:none;cursor:pointer;
+  color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-1px;transition:.15s;font-family:inherit}
+.reg-tab:hover{color:var(--teal)}
+.reg-tab.on{color:var(--teal);border-bottom-color:var(--teal)}
+.reg-panel{display:none;padding:18px 32px 28px}
+.reg-panel.on{display:block}
+.reg-note{font-size:12.5px;color:var(--mut);margin-bottom:14px}
+.tscroll-reg{overflow-x:auto}
+table.regtbl{border-collapse:collapse;font-size:12.5px;width:100%;min-width:900px}
+table.regtbl thead tr{background:#1c3b5a}
+table.regtbl thead th{color:#fff;font-weight:700;padding:11px 12px;text-align:center;
+  border-right:1px solid rgba(255,255,255,.15);white-space:nowrap;font-size:12px}
+table.regtbl thead th:first-child{border-radius:0}
+table.regtbl tbody tr{border-bottom:1px solid var(--line2)}
+table.regtbl tbody tr:hover td{background:#f3faf9}
+table.regtbl tbody td{padding:10px 12px;vertical-align:top;border-right:1px solid var(--line2);font-size:12px}
+td.rco{font-weight:800;font-size:13px;white-space:nowrap;color:var(--ink);background:#fafcfc}
+td.rtype{font-weight:700;color:var(--teal-dk);font-size:11.5px;background:#fafcfc;white-space:nowrap}
+a.rlink{color:var(--teal-dk);text-decoration:none;font-weight:600;line-height:1.5;display:inline-block}
+a.rlink:hover{color:var(--teal);text-decoration:underline}
+span.rplain{color:var(--mut)}
+ul.rlinks{list-style:none;display:flex;flex-direction:column;gap:7px}
+ul.rlinks li a{font-size:12px;line-height:1.5}
+
+/* ── 국가별 규제 뷰 ── */
+.vtop-sub{font-size:13px;color:var(--mut);text-align:center;margin-top:-12px;margin-bottom:4px}
+.reg-switcher{display:flex;gap:0;border-bottom:2px solid var(--line);padding:0 32px;background:var(--panel)}
+.rsw{padding:13px 24px;font-size:14px;font-weight:700;border:none;background:none;cursor:pointer;
+  color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-2px;transition:.15s;font-family:inherit}
+.rsw:hover{color:var(--teal)}
+.rsw.on{color:var(--teal);border-bottom-color:var(--teal)}
+.rpanel{display:none;padding:24px 32px 40px;overflow-y:auto;flex:1}
+.rpanel.on{display:block}
+.reg-title{font-size:17px;font-weight:800;color:#1c3b5a;margin-bottom:6px;
+  display:flex;align-items:center;gap:10px}
+.reg-badge{font-size:11px;background:#e8f8f7;color:var(--teal-dk);
+  padding:3px 9px;border-radius:20px;font-weight:700}
+.reg-desc{font-size:12.5px;color:var(--mut);margin-bottom:14px}
+.rtscroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table.rtbl{border-collapse:collapse;width:100%;font-size:13px;min-width:900px}
+table.rtbl thead tr{background:#1c3b5a}
+table.rtbl thead th{color:#fff;font-weight:700;padding:12px 14px;text-align:center;
+  border-right:1px solid rgba(255,255,255,.15);font-size:12.5px;vertical-align:middle}
+table.rtbl thead th:first-child{text-align:center}
+table.rtbl tbody tr{border-bottom:1px solid var(--line2)}
+table.rtbl tbody tr:hover td{background:#f3faf9}
+table.rtbl tbody td{padding:12px 14px;vertical-align:middle;
+  border-right:1px solid var(--line2);font-size:12.5px}
+table.rtbl td.rco{font-weight:800;font-size:13.5px;color:#1c3b5a;
+  text-align:center;background:#f7fbfa;white-space:nowrap;vertical-align:middle}
+table.rtbl td.rtype{font-weight:700;color:var(--teal-dk);font-size:12px;
+  background:#f7fbfa;white-space:nowrap;text-align:center;vertical-align:middle}
+a.rl{color:var(--teal-dk);text-decoration:none;font-weight:600;
+  display:inline-flex;align-items:flex-start;gap:3px;line-height:1.5}
+a.rl:hover{color:var(--teal);text-decoration:underline}
+a.rl.ind{font-weight:500;color:#1c3b5a;font-size:12.5px}
+a.rl.ind:hover{color:var(--teal)}
+span.rplain{color:var(--mut);font-size:12px}
+span.ext{font-size:10px;color:var(--teal);opacity:.7;flex-shrink:0;margin-top:2px}
+ul.rlist{list-style:none;display:flex;flex-direction:column;gap:8px;padding:0}
+ul.rlist li{display:flex;align-items:flex-start}
+span.bullet{color:var(--teal);font-weight:800;margin-right:6px;flex-shrink:0}
+
+
+/* 맨 위로 이동 버튼 */
+.gototop{position:fixed;right:22px;bottom:22px;width:46px;height:46px;border-radius:50%;
+  background:var(--teal);color:#fff;border:none;cursor:pointer;font-size:22px;font-weight:800;
+  box-shadow:0 4px 14px rgba(43,191,176,.35);display:none;align-items:center;justify-content:center;z-index:100;
+  transition:.15s}
+.gototop:hover{background:var(--teal-dk);transform:translateY(-2px);box-shadow:0 6px 18px rgba(43,191,176,.45)}
+.gototop.show{display:flex}
+
+/* 알레르겐 의무표시 셀 */
+td.td-alg{text-align:center;min-width:80px;max-width:120px;padding:8px 6px;background:#fafcfc}
+td.td-alg-empty{background:#f7f9fa}
+.alg-check{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;
+  border-radius:50%;background:var(--green-bg);color:var(--green);border:1.5px solid var(--green-bd);
+  font-size:17px;font-weight:800;line-height:1}
+
+/* 알레르겐 + 국가=전체 특수 셀 */
+
+/* 시험항목 국문명 */
+.item-en{line-height:1.35}
+.item-ko{font-size:11px;color:var(--mut);margin-top:2px;line-height:1.3;font-weight:500}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<aside>
+  <div class="brand">
+    <div class="logo">G-Guideline</div>
+    <div class="tag">글로벌 수출규제 DB</div>
+  </div>
+  <div class="sidenav">
+    <div class="section">글로벌 수출 규제정보</div>
+    <div class="navbtn on" data-view="country">🌐&nbsp; 국가별 비교</div>
+    <div class="navbtn" data-view="food">🍪&nbsp; 식품유형별 비교</div>
+    <div class="navbtn" data-view="regulation">📋&nbsp; 국가별 규제</div>
+  </div>
+  <div class="sidefooter">
+    <a href="식품규격_국가비교_인사이트.html">← 인사이트 대시보드</a><br>
+    6개국 · 제과/캔디/껌/빵/코코아/초콜릿<br>
+    출처: 기준정리 CSV
+  </div>
+</aside>
+
+<!-- VIEW1: 국가별 비교 -->
+<div class="view on" id="v-country">
+  <div class="vtop">
+    <h1>국가별 비교</h1>
+    <div class="filterbar">
+      <span class="flabel">Country</span>
+      <select id="c-country"></select>
+      <input class="q" id="c-search" placeholder="시험항목 검색 — 국문/영문 모두 가능 (예: 땅콩, peanuts, 납, aspartame)">
+      <button class="searchbtn" onclick="renderCountry()">🔍 Search</button>
+    </div>
+  </div>
+  <div class="gbstrip" id="c-gbstrip"></div>
+  <div class="cnt" id="c-cnt"></div>
+  <div class="tscroll"><table id="c-table"></table></div>
+
+</div>
+
+<!-- VIEW2: 식품유형별 비교 -->
+<div class="view" id="v-food">
+  <div class="vtop">
+    <h1>식품유형별 비교</h1>
+    <div class="filterbar">
+      <span class="flabel">Food Type</span>
+      <select id="f-food"></select>
+      <input class="q" id="f-search" placeholder="시험항목 검색 — 국문/영문 모두 가능 (예: 땅콩, peanuts, 납, aspartame)">
+      <button class="searchbtn" onclick="renderFood()">🔍 Search</button>
+      <button class="excelbtn" onclick="exportExcel()">⬇ Excel</button>
+    </div>
+  </div>
+  <div class="gbstrip" id="f-gbstrip"></div>
+  <div class="cnt" id="f-cnt"></div>
+  <div class="tscroll"><table id="f-table"></table></div>
+
+</div>
+
+
+<!-- VIEW3: 국가별 규제 -->
+<div class="view" id="v-regulation">
+  <div class="vtop">
+    <h1>국가별 규제</h1>
+    <p class="vtop-sub">각국의 식품 법규 체계와 개별 품목 기준·규격 원문을 확인하세요.</p>
+  </div>
+  <div class="reg-switcher">
+    <button class="rsw on" data-panel="rp-fw">법규 체계 매트릭스</button>
+    <button class="rsw" data-panel="rp-ind">개별 기준·규격 원문 링크</button>
+  </div>
+  <div id="rp-fw" class="rpanel on">
+    
+<div class="reg-title">글로벌 식품 법규 체계 매트릭스 <span class="reg-badge">최신 보완본</span></div>
+<p class="reg-desc">각 셀을 클릭하면 해당 국가의 공식 법규·공전 원문 사이트로 이동합니다.</p>
+<div class="rtscroll">
+<table class="rtbl">
+<thead><tr>
+  <th style="min-width:60px">국가</th>
+  <th style="min-width:110px">체계 유형</th>
+  <th>①공통</th><th>②개별</th><th>③첨가물</th><th>④오염물질/농약</th><th>⑤미생물</th><th>⑥기구용기포장</th><th>⑦건기식</th>
+</tr></thead>
+<tbody>
+<tr><td class="rco">미국</td><td class="rtype">CFR 챕터 분산형</td><td><a class="rl" href="https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-117" target="_blank" rel="noopener">21 CFR Part 117 <span class="ext">↗</span></a></td><td><a class="rl" href="https://www.fda.gov/food/retail-food-protection/fda-food-code" target="_blank" rel="noopener">FDA Food Code 등 <span class="ext">↗</span></a></td><td><a class="rl" href="https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-170" target="_blank" rel="noopener">21 CFR Part 170-189 <span class="ext">↗</span></a></td><td><a class="rl" href="https://www.fda.gov/food/chemical-contaminants-pesticides/chemical-contaminants-food" target="_blank" rel="noopener">Action Levels (가이던스)<br>+ 40 CFR Part 180 (농약) <span class="ext">↗</span></a></td><td><a class="rl" href="https://www.fda.gov/food/retail-food-protection/fda-food-code" target="_blank" rel="noopener">Food Code 내 <span class="ext">↗</span></a></td><td><a class="rl" href="https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-175" target="_blank" rel="noopener">21 CFR Part 175-178 <span class="ext">↗</span></a></td><td><a class="rl" href="https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-111" target="_blank" rel="noopener">DSHEA (21 CFR Part 111) <span class="ext">↗</span></a></td></tr>
+<tr><td class="rco">EU</td><td class="rtype">Regulation 완전분산형</td><td><a class="rl" href="https://eur-lex.europa.eu/eli/reg/2002/178/oj" target="_blank" rel="noopener">Reg. 178/2002, 852/2004 <span class="ext">↗</span></a></td><td><span class="rplain">품목별 개별 Reg./Directive</span></td><td><a class="rl" href="https://eur-lex.europa.eu/eli/reg/2008/1333/oj" target="_blank" rel="noopener">Reg. 1333/2008 <span class="ext">↗</span></a></td><td><a class="rl" href="https://eur-lex.europa.eu/eli/reg/2023/915/oj" target="_blank" rel="noopener">Reg. 2023/915 (오염),<br>396/2005 (농약) <span class="ext">↗</span></a></td><td><a class="rl" href="https://eur-lex.europa.eu/eli/reg/2005/2073/oj" target="_blank" rel="noopener">Reg. 2073/2005 <span class="ext">↗</span></a></td><td><a class="rl" href="https://eur-lex.europa.eu/eli/reg/2004/1935/oj" target="_blank" rel="noopener">Reg. 1935/2004 <span class="ext">↗</span></a></td><td><a class="rl" href="https://eur-lex.europa.eu/eli/dir/2002/46/oj" target="_blank" rel="noopener">Directive 2002/46/EC <span class="ext">↗</span></a></td></tr>
+<tr><td class="rco">중국</td><td class="rtype">GB 표준 완전분산형</td><td><a class="rl" href="https://sppt.cfsa.net.cn:8086/db" target="_blank" rel="noopener">GB 14881 등 <span class="ext">↗</span></a></td><td><a class="rl" href="https://sppt.cfsa.net.cn:8086/db" target="_blank" rel="noopener">품목별 GB (예: GB 19295) <span class="ext">↗</span></a></td><td><a class="rl" href="https://sppt.cfsa.net.cn:8086/db" target="_blank" rel="noopener">GB 2760 <span class="ext">↗</span></a></td><td><a class="rl" href="https://sppt.cfsa.net.cn:8086/db" target="_blank" rel="noopener">GB 2761 / 2762 / 2763 <span class="ext">↗</span></a></td><td><a class="rl" href="https://sppt.cfsa.net.cn:8086/db" target="_blank" rel="noopener">GB 29921 및 GB 31607 등 <span class="ext">↗</span></a></td><td><a class="rl" href="https://sppt.cfsa.net.cn:8086/db" target="_blank" rel="noopener">GB 4806 시리즈 <span class="ext">↗</span></a></td><td><a class="rl" href="https://sppt.cfsa.net.cn:8086/db" target="_blank" rel="noopener">GB 16740 <span class="ext">↗</span></a></td></tr>
+<tr><td class="rco">대만</td><td class="rtype">법령+표준 혼합형</td><td><a class="rl" href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=L0040001" target="_blank" rel="noopener">식품양호위생규범준칙 <span class="ext">↗</span></a></td><td><span class="rplain">품목별 개별공고</span></td><td><a class="rl" href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=L0040084" target="_blank" rel="noopener">식품첨가물사용범위 및<br>한계치 규격표준 <span class="ext">↗</span></a></td><td><a class="rl" href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=L0040001" target="_blank" rel="noopener">식품 중 오염물질 및<br>독소 한계치 표준 <span class="ext">↗</span></a></td><td><a class="rl" href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=L0040001" target="_blank" rel="noopener">식품중미생물위생표준 <span class="ext">↗</span></a></td><td><a class="rl" href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=L0040001" target="_blank" rel="noopener">식품기구용기포장 위생표준 <span class="ext">↗</span></a></td><td><a class="rl" href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=L0030008" target="_blank" rel="noopener">건강식품관리법 <span class="ext">↗</span></a></td></tr>
+<tr><td class="rco">필리핀</td><td class="rtype">PNS+Circular 이원형</td><td><a class="rl" href="https://www.fda.gov.ph/food-2/" target="_blank" rel="noopener">AO 153 s.2004 <span class="ext">↗</span></a></td><td><a class="rl" href="https://www.fda.gov.ph/food-2/" target="_blank" rel="noopener">PNS (BAFS/FDA 개별) <span class="ext">↗</span></a></td><td><a class="rl" href="https://www.fda.gov.ph/food-2/" target="_blank" rel="noopener">FDA Circular (첨가물 목록) <span class="ext">↗</span></a></td><td><a class="rl" href="https://www.fda.gov.ph/food-2/" target="_blank" rel="noopener">PNS 개별 내 포함 <span class="ext">↗</span></a></td><td><a class="rl" href="https://www.fda.gov.ph/food-2/" target="_blank" rel="noopener">FDA Circular (미생물 기준) <span class="ext">↗</span></a></td><td><a class="rl" href="https://www.fda.gov.ph/food-2/" target="_blank" rel="noopener">PNS 1104 등 <span class="ext">↗</span></a></td><td><a class="rl" href="https://www.fda.gov.ph/food-2/" target="_blank" rel="noopener">별도 식이보충제 규정 <span class="ext">↗</span></a></td></tr>
+<tr><td class="rco">한국</td><td class="rtype">공전 4종 통합형</td><td><a class="rl" href="https://various.foodsafetykorea.go.kr/fsd/#/" target="_blank" rel="noopener">식품공전 (공통) <span class="ext">↗</span></a></td><td><a class="rl" href="https://various.foodsafetykorea.go.kr/fsd/#/" target="_blank" rel="noopener">식품공전 (개별) <span class="ext">↗</span></a></td><td><a class="rl" href="https://various.foodsafetykorea.go.kr/fsd/#/ext/Document/FA" target="_blank" rel="noopener">식품첨가물공전 <span class="ext">↗</span></a></td><td><a class="rl" href="https://various.foodsafetykorea.go.kr/fsd/#/" target="_blank" rel="noopener">식품공전 별표 <span class="ext">↗</span></a></td><td><a class="rl" href="https://various.foodsafetykorea.go.kr/fsd/#/" target="_blank" rel="noopener">식품공전 내 항목 <span class="ext">↗</span></a></td><td><a class="rl" href="https://various.foodsafetykorea.go.kr/fsd/#/ext/Document/UT" target="_blank" rel="noopener">기구 및 용기·포장 공전 <span class="ext">↗</span></a></td><td><a class="rl" href="https://various.foodsafetykorea.go.kr/fsd/#/ext/Document/HF" target="_blank" rel="noopener">건강기능식품공전 <span class="ext">↗</span></a></td></tr>
+
+</tbody>
+</table>
+</div>
+
+  </div>
+  <div id="rp-ind" class="rpanel">
+    
+<div class="reg-title">글로벌 식품 개별 기준·규격 매트릭스 <span class="reg-badge">원문 링크 연동</span></div>
+<p class="reg-desc">각 링크를 클릭하면 해당 기준·규격 원문 사이트로 이동합니다.</p>
+<div class="rtscroll">
+<table class="rtbl">
+<thead><tr>
+  <th style="min-width:60px">국가</th>
+  <th style="min-width:110px">체계 유형</th>
+  <th>② 개별 품목 기준 및 규격 (클릭 시 원문 이동)</th>
+</tr></thead>
+<tbody>
+<tr><td class="rco">미국</td><td class="rtype">CFR 챕터 분산형</td><td><ul class="rlist"><li><a class="rl ind" href="https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-163" target="_blank" rel="noopener"><span class="bullet">•</span>21 CFR Part 163 (Cacao Products) — 초콜릿 및 코코아 제품 표준 정의 <span class="ext">↗</span></a></li><li><a class="rl ind" href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/cpg-sec-510150-bakery-products" target="_blank" rel="noopener"><span class="bullet">•</span>FDA CPG Sec 510.150 (Bakery Products) — 빵류 혼입 위생 지침 <span class="ext">↗</span></a></li><li><a class="rl ind" href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/cpg-sec-515100-candy-hard-soft-and-nougat-general" target="_blank" rel="noopener"><span class="bullet">•</span>FDA CPG Sec 515.100 (Candy) — 캔디 및 제과류 이물/결함 가이드라인 <span class="ext">↗</span></a></li></ul></td></tr>
+<tr><td class="rco">EU</td><td class="rtype">Regulation 완전분산형</td><td><ul class="rlist"><li><a class="rl ind" href="https://eur-lex.europa.eu/eli/dir/2000/36/oj" target="_blank" rel="noopener"><span class="bullet">•</span>Directive 2000/36/EC (Cocoa and Chocolate) — EU 코코아 및 초콜릿 제품 구성/명칭 기준 <span class="ext">↗</span></a></li><li><a class="rl ind" href="https://eur-lex.europa.eu/eli/reg/2008/1333/oj" target="_blank" rel="noopener"><span class="bullet">•</span>Reg. 1333/2008 Annex II (Food Categories) — 식품 카테고리별(05.제과·캔디·초콜릿, 07.베이커리) 첨가물 및 개별 제한량 통합 규정 <span class="ext">↗</span></a></li></ul></td></tr>
+<tr><td class="rco">중국</td><td class="rtype">GB 표준 완전분산형</td><td><ul class="rlist"><li><a class="rl ind" href="https://sppt.cfsa.net.cn:8086/db" target="_blank" rel="noopener"><span class="bullet">•</span>GB 17401 (Biscuits/Puffed Food) — 비스킷 및 과자류 규격 <span class="ext">↗</span></a></li><li><a class="rl ind" href="https://sppt.cfsa.net.cn:8086/db" target="_blank" rel="noopener"><span class="bullet">•</span>GB 7099 (Pastry and Bread) — 베이커리, 빵, 패스트리 기준 <span class="ext">↗</span></a></li><li><a class="rl ind" href="https://sppt.cfsa.net.cn:8086/db" target="_blank" rel="noopener"><span class="bullet">•</span>GB 17399 (Candy) — 캔디 및 추잉껌 위생 규격 <span class="ext">↗</span></a></li><li><a class="rl ind" href="https://sppt.cfsa.net.cn:8086/db" target="_blank" rel="noopener"><span class="bullet">•</span>GB 9678.2 (Chocolate and Cocoa Products) — 초콜릿 및 코코아 가공품 기준 <span class="ext">↗</span></a></li></ul></td></tr>
+<tr><td class="rco">대만</td><td class="rtype">법령+표준 혼합형</td><td><ul class="rlist"><li><a class="rl ind" href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=L0040001" target="_blank" rel="noopener"><span class="bullet">•</span>초콜릿 품명 표시 규정 (巧克力品名標示規定) — 카카오 함량별 표기 규제 법령 원문 <span class="ext">↗</span></a></li><li><a class="rl ind" href="https://www.fda.gov.tw/TC/index.aspx" target="_blank" rel="noopener"><span class="bullet">•</span>식품위생조정회 통합조회 플랫폼 (MOHW/TFDA) — 과자·빵·캔디류 품질 및 위생 표준 통합 검색 <span class="ext">↗</span></a></li></ul></td></tr>
+<tr><td class="rco">필리핀</td><td class="rtype">PNS+Circular 이원형</td><td><ul class="rlist"><li><a class="rl ind" href="https://www.fda.gov.ph/food-2/" target="_blank" rel="noopener"><span class="bullet">•</span>PNS/BAFPS 28 (Philippine National Standard for Cacao/Cocoa) — 카카오 기준 <span class="ext">↗</span></a></li><li><a class="rl ind" href="https://www.fda.gov.ph/food-2/" target="_blank" rel="noopener"><span class="bullet">•</span>FDA Philippines Regulations (Food) — 비스킷 수분 및 베이커리 영양강화(Fortification) 지침 <span class="ext">↗</span></a></li></ul></td></tr>
+<tr><td class="rco">한국</td><td class="rtype">공전 4종 통합형</td><td><ul class="rlist"><li><a class="rl ind" href="https://various.foodsafetykorea.go.kr/fsd/#/" target="_blank" rel="noopener"><span class="bullet">•</span>식품공전 제5. 식품별 기준 및 규격 (과자/빵/초콜릿) — 개별 유형별(과자류, 빵류, 코코아가공품류) 공전 원문 <span class="ext">↗</span></a></li></ul></td></tr>
+
+</tbody>
+</table>
+</div>
+
+  </div>
+</div>
+
+
+</div>
+<script>
+
+let D, CO, FOODS, GBS;
+function boot(data) {
+D = data; CO = D.countries; FOODS = D.foods; GBS = D.gbs;
+
+const FLAGS = {"미국":"🇺🇸","EU":"🇪🇺","EU네덜란드":"🇳🇱","EU독일":"🇩🇪","중국":"🇨🇳","대만":"🇹🇼","필리핀":"🇵🇭","한국":"🇰🇷"};
+const CI = {}; CO.forEach((c,i) => CI[c]=i);
+const GBCLS = {'식품첨가물':'add','유해물질':'haz','알레르겐':'alg','미생물':'mic','이화학':'phy'};
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+
+let cGbOn = new Set(GBS), fGbOn = new Set(GBS);
+
+// select 채우기 (전체 옵션을 첫 번째에 추가)
+const optAllC = document.createElement('option');
+optAllC.value = '__ALL__'; optAllC.textContent = '전체(All)';
+$('#c-country').appendChild(optAllC);
+CO.forEach(c => {
+  const o = document.createElement('option'); o.value=c; o.textContent=c; $('#c-country').appendChild(o);
+});
+const optAllF = document.createElement('option');
+optAllF.value = '__ALL__'; optAllF.textContent = '전체(All)';
+$('#f-food').appendChild(optAllF);
+FOODS.forEach(f => {
+  const o = document.createElement('option'); o.value=f; o.textContent=f; $('#f-food').appendChild(o);
+});
+
+// gb 칩 렌더
+function renderGbStrip(stripId, gbOnSet, onToggle) {
+  const el = $(stripId);
+  // 라디오 방식: 현재 선택값 파악 (Set에서 첫 번째 = 현재 선택)
+  const cur = gbOnSet.size === GBS.length ? 'all' : [...gbOnSet][0];
+  el.innerHTML = '<span class="lbl">구분</span>'
+    + '<div class="gbtab on t-all" data-gb="all">전체</div>'
+    + GBS.map(g =>
+      `<div class="gbtab ${cur!=='all'&&gbOnSet.has(g)&&gbOnSet.size===1?'on':''} t-${GBCLS[g]}" data-gb="${g}">${g}</div>`
+    ).join('');
+  el.querySelectorAll('.gbtab').forEach(t => t.onclick = () => {
+    const g = t.dataset.gb;
+    if (g === 'all') { GBS.forEach(x => gbOnSet.add(x)); }
+    else { gbOnSet.clear(); gbOnSet.add(g); }
+    onToggle();
+    renderGbStrip(stripId, gbOnSet, onToggle); // 탭 상태 즉시 갱신
+  });
+  // 전체 탭 on/off 동기화
+  const allTab = el.querySelector('[data-gb="all"]');
+  if (gbOnSet.size === GBS.length) allTab.classList.add('on');
+  else allTab.classList.remove('on');
+}
+
+// 셀 HTML — 전체 텍스트 표시 (생략 없음)
+// 두 번째 인자 gb: 카테고리. '알레르겐'인 경우 의무표시(✓)만 렌더, 미표시는 빈 셀
+function cellHTML(raw, gb) {
+  if (gb === '알레르겐') {
+    if (!raw) return '<td class="td-val td-alg td-alg-empty"></td>';
+    const val = raw.slice(2);
+    return `<td class="td-val td-alg" title="${val.replace(/"/g,'&quot;')}"><span class="alg-check" aria-label="의무표시">✓</span></td>`;
+  }
+  if (!raw) return '<td class="td-val"><span class="v-none">–</span></td>';
+  const st = raw[0], val = raw.slice(2);
+  const cls = st==='g' ? 'v-g' : 'v-y';
+  const safe = val.replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return `<td class="td-val" title="${val.replace(/"/g,'&quot;')}"><span class="vchip ${cls}">${safe||'○'}</span></td>`;
+}
+
+// VIEW1: 국가별 → 시험항목 × 식품유형
+// '__ALL__' 선택 시: 모든 국가의 데이터를 셀에 국가 라벨과 함께 통합 표시
+// 알레르겐 단독 선택 시: 식품유형과 무관하게 Item × 국가 매트릭스로 전환 표시
+//   (알레르겐 의무표시는 식품유형별로 값이 갈리지 않으므로 국가 기준이 더 명확함)
+function renderCountry() {
+  const co = $('#c-country').value;
+  const q  = $('#c-search').value.trim().toLowerCase();
+  renderGbStrip('#c-gbstrip', cGbOn, renderCountry);
+
+  const isAllergenOnly = (cGbOn.size === 1 && cGbOn.has('알레르겐'));
+  if (isAllergenOnly) {
+    renderAllergenMatrix('#c-table', '#c-cnt', q);
+    return;
+  }
+
+  const isAll = (co === '__ALL__');
+  const ci = isAll ? -1 : CI[co];
+
+  const pivot = {};
+  D.m.forEach(r => {
+    if (!cGbOn.has(r.g)) return;
+    if (r.g === '알레르겐') return; // 알레르겐은 전용 매트릭스에서만 표시
+    if (q && !r.i.toLowerCase().includes(q) && !(r.k||'').toLowerCase().includes(q) && !(r.s||'').includes(q)) return;
+    let cell;
+    if (isAll) {
+      const parts = [];
+      r.c.forEach((v, idx) => {
+        if (v) {
+          const val = v.slice(2);
+          if (val) parts.push(`[${CO[idx]}] ${val}`);
+        }
+      });
+      cell = parts.length ? ('g:' + parts.join(' \n\n')) : '';
+    } else {
+      cell = r.c[ci];
+    }
+    if (!cell) return;
+    if (!pivot[r.g]) pivot[r.g] = {};
+    if (!pivot[r.g][r.i]) pivot[r.g][r.i] = {__ko: r.k||''};
+    else if (!pivot[r.g][r.i].__ko && r.k) pivot[r.g][r.i].__ko = r.k;
+    const foods = (r.f==='전체'||r.f==='공통') ? FOODS : [r.f];
+    foods.forEach(f => { if (!pivot[r.g][r.i][f]) pivot[r.g][r.i][f] = cell; });
+  });
+
+  let total = 0;
+  let head = '<thead><tr><th class="th-label"></th><th class="th-item"><div class="thwrap">Item</div></th>' +
+    FOODS.map(f=>`<th><div class="thwrap"><span class="foodname">${f}</span></div></th>`).join('') + '</tr></thead>';
+  let body = '<tbody>';
+  GBS.forEach(gb => {
+    if (!pivot[gb]) return;
+    Object.keys(pivot[gb]).forEach(item => {
+      const fmap = pivot[gb][item];
+      if (!FOODS.some(f => fmap[f])) return;
+      total++;
+      const koLbl = (fmap.__ko||'');
+      body += `<tr><td class="td-label"><span class="gbdot dot-${GBCLS[gb]}"></span>${gb}</td>` +
+        `<td class="td-item"><div class="item-en"><span class="item-link">${item}</span></div>${koLbl?`<div class="item-ko">${koLbl}</div>`:''}</td>` +
+        FOODS.map(f => cellHTML(fmap[f]||'', gb)).join('') + '</tr>';
+    });
+  });
+  body += '</tbody>';
+  if (!total) body = `<tbody><tr class="empty-row"><td colspan="${2+FOODS.length}">조건에 맞는 항목이 없습니다.</td></tr></tbody>`;
+  $('#c-table').innerHTML = head + body;
+  const label = isAll ? '전체 국가' : co;
+  $('#c-cnt').textContent = `${label} 기준  ·  ${total.toLocaleString()}개 시험항목`;
+}
+
+// 알레르겐 전용 매트릭스: Item(알레르기 유발물질) × 국가
+// - 식품유형 축은 사용하지 않음 (알레르겐 의무표시는 식품유형 무관)
+// - EU네덜란드/EU독일은 데이터가 없으므로 컬럼에서 항상 제외
+// - 검색어(q)는 국문/영문 항목명 모두에 매칭
+// - 의무표시 없는 셀은 완전 빈칸으로 표시 (문구 없음)
+function renderAllergenMatrix(tableSel, cntSel, q) {
+  const EU_SUB = new Set(['EU네덜란드','EU독일']);
+  const visCO = CO.filter(c => !EU_SUB.has(c));
+
+  const items = {}; // item(en) -> {__ko, [country]: cell}
+  D.m.forEach(r => {
+    if (r.g !== '알레르겐') return;
+    if (q && !r.i.toLowerCase().includes(q) && !(r.k||'').toLowerCase().includes(q) && !(r.s||'').includes(q)) return;
+    if (!items[r.i]) items[r.i] = {__ko: r.k||''};
+    else if (!items[r.i].__ko && r.k) items[r.i].__ko = r.k;
+    r.c.forEach((cell, ci) => {
+      if (!cell) return;
+      const country = CO[ci];
+      if (!visCO.includes(country)) return;
+      if (!items[r.i][country]) items[r.i][country] = cell;
+    });
+  });
+
+  const head = '<thead><tr><th class="th-label"></th><th class="th-item"><div class="thwrap">Item</div></th>' +
+    visCO.map(c=>`<th><div class="thwrap"><div class="flagcircle">${FLAGS[c]}</div><span class="cname">${c}</span></div></th>`).join('') + '</tr></thead>';
+
+  let total = 0;
+  let body = '<tbody>';
+  Object.keys(items).sort().forEach(item => {
+    const row = items[item];
+    if (!visCO.some(c => row[c])) return;
+    total++;
+    const koLbl = row.__ko || '';
+    body += `<tr><td class="td-label"><span class="gbdot dot-alg"></span>알레르겐</td>` +
+      `<td class="td-item"><div class="item-en"><span class="item-link">${item}</span></div>${koLbl?`<div class="item-ko">${koLbl}</div>`:''}</td>` +
+      visCO.map(c => cellHTML(row[c]||'', '알레르겐')).join('') + '</tr>';
+  });
+  body += '</tbody>';
+  if (!total) body = `<tbody><tr class="empty-row"><td colspan="${2+visCO.length}">조건에 맞는 항목이 없습니다.</td></tr></tbody>`;
+
+  $(tableSel).innerHTML = head + body;
+  $(cntSel).textContent = `알레르겐 국가별 매트릭스  ·  ${total.toLocaleString()}개 항목`;
+}
+
+// VIEW2: 식품유형별 → 시험항목 × 국가
+// '__ALL__' 선택 시: 모든 식품유형의 데이터를 셀 안에 통합 표시
+function renderFood() {
+  const food = $('#f-food').value;
+  const q    = $('#f-search').value.trim().toLowerCase();
+  const isAll = (food === '__ALL__');
+  renderGbStrip('#f-gbstrip', fGbOn, renderFood);
+
+  // pivot[gb][item][country] = 셀 문자열
+  const pivot = {};
+  // isAll일 때는 국가별로 여러 식품유형 데이터를 모아야 하므로 별도 구조 필요
+  const allByCountry = {}; // allByCountry[gb][item][country] = { food: raw }
+  
+  D.m.forEach(r => {
+    if (!fGbOn.has(r.g)) return;
+    if (q && !r.i.toLowerCase().includes(q) && !(r.k||'').toLowerCase().includes(q) && !(r.s||'').includes(q)) return;
+    if (!isAll && r.f!==food && r.f!=='전체' && r.f!=='공통') return;
+    
+    if (!isAll) {
+      if (!pivot[r.g]) pivot[r.g] = {};
+      if (!pivot[r.g][r.i]) pivot[r.g][r.i] = {__ko: r.k||''};
+      else if (!pivot[r.g][r.i].__ko && r.k) pivot[r.g][r.i].__ko = r.k;
+      r.c.forEach((cell, ci) => { if (cell && !pivot[r.g][r.i][CO[ci]]) pivot[r.g][r.i][CO[ci]] = cell; });
+    } else {
+      // 모든 식품유형 통합
+      if (!allByCountry[r.g]) allByCountry[r.g] = {};
+      if (!allByCountry[r.g][r.i]) allByCountry[r.g][r.i] = {__ko: r.k||''};
+      else if (!allByCountry[r.g][r.i].__ko && r.k) allByCountry[r.g][r.i].__ko = r.k;
+      const foodsForRow = (r.f==='전체'||r.f==='공통') ? FOODS : [r.f];
+      r.c.forEach((cell, ci) => {
+        if (!cell) return;
+        const co = CO[ci];
+        if (!allByCountry[r.g][r.i][co]) allByCountry[r.g][r.i][co] = {};
+        foodsForRow.forEach(f => {
+          if (!allByCountry[r.g][r.i][co][f]) allByCountry[r.g][r.i][co][f] = cell;
+        });
+      });
+    }
+  });
+  
+  // isAll일 때 pivot에 통합 문자열 채워넣기
+  if (isAll) {
+    Object.keys(allByCountry).forEach(gb => {
+      pivot[gb] = {};
+      Object.keys(allByCountry[gb]).forEach(item => {
+        pivot[gb][item] = {__ko: (allByCountry[gb][item].__ko||'')};
+        CO.forEach(co => {
+          const foodMap = allByCountry[gb][item][co];
+          if (!foodMap) return;
+          // FOODS 순서대로 나열
+          const parts = [];
+          FOODS.forEach(f => {
+            const v = foodMap[f];
+            if (v) {
+              const val = v.slice(2);
+              if (val) parts.push(`[${f}] ${val}`);
+            }
+          });
+          if (parts.length) pivot[gb][item][co] = 'g:' + parts.join(' \n\n');
+        });
+      });
+    });
+  }
+
+  // 컬럼 필터링: EU-네덜란드/EU-독일은 미생물·이화학 카테고리에만 데이터가 있으므로
+  // 선택된 카테고리에 미생물 또는 이화학이 포함되지 않으면 해당 컬럼을 숨김
+  const EU_SUB = new Set(['EU네덜란드','EU독일']);
+  const hasEuSubData = [...fGbOn].some(g => g==='미생물' || g==='이화학');
+  const visCO = hasEuSubData ? CO : CO.filter(c => !EU_SUB.has(c));
+
+  let total = 0;
+  const head = '<thead><tr><th class="th-label"></th><th class="th-item"><div class="thwrap">Item</div></th>' +
+    visCO.map(c=>`<th><div class="thwrap"><div class="flagcircle">${FLAGS[c]}</div><span class="cname">${c}</span></div></th>`).join('') + '</tr></thead>';
+  let body = '<tbody>';
+  GBS.forEach(gb => {
+    if (!pivot[gb]) return;
+    Object.keys(pivot[gb]).forEach(item => {
+      const cmap = pivot[gb][item];
+      if (!visCO.some(c => cmap[c])) return;
+      total++;
+      const koLbl = (cmap.__ko||'');
+      body += `<tr><td class="td-label"><span class="gbdot dot-${GBCLS[gb]}"></span>${gb}</td>` +
+        `<td class="td-item"><div class="item-en"><span class="item-link">${item}</span></div>${koLbl?`<div class="item-ko">${koLbl}</div>`:''}</td>` +
+        visCO.map(c => cellHTML(cmap[c]||'', gb)).join('') + '</tr>';
+    });
+  });
+  body += '</tbody>';
+  if (!total) body = `<tbody><tr class="empty-row"><td colspan="${2+visCO.length}">조건에 맞는 항목이 없습니다.</td></tr></tbody>`;
+  $('#f-table').innerHTML = head + body;
+  const label = isAll ? '전체 식품유형' : food;
+  $('#f-cnt').textContent = `[${label}] 기준  ·  ${total.toLocaleString()}개 시험항목`;
+}
+
+// 뷰 전환
+$$('.navbtn').forEach(n => n.onclick = () => {
+  $$('.navbtn').forEach(x => x.classList.remove('on'));
+  $$('.view').forEach(x => x.classList.remove('on'));
+  n.classList.add('on');
+  $('#v-'+n.dataset.view).classList.add('on');
+  if (n.dataset.view==='country') renderCountry();
+  else renderFood();
+});
+
+// Enter 검색
+$('#c-search').onkeydown = e => { if(e.key==='Enter') renderCountry(); };
+$('#f-search').onkeydown = e => { if(e.key==='Enter') renderFood(); };
+$('#c-country').onchange = renderCountry;
+$('#f-food').onchange = renderFood;
+
+// 엑셀 다운로드
+function exportExcel() {
+  const food = $('#f-food').value;
+  const isAll = (food === '__ALL__');
+  const rows = [['구분','시험항목','식품유형',...CO].join('\t')];
+  const pivot = {};
+  D.m.forEach(r => {
+    if (!fGbOn.has(r.g)) return;
+    if (!isAll && r.f!==food && r.f!=='전체' && r.f!=='공통') return;
+    if (!pivot[r.g]) pivot[r.g]={};
+    if (!pivot[r.g][r.i]) pivot[r.g][r.i]={};
+    if (!pivot[r.g][r.i][r.f]) pivot[r.g][r.i][r.f]={};
+    r.c.forEach((cell,ci) => { if(cell && !pivot[r.g][r.i][r.f][CO[ci]]) pivot[r.g][r.i][r.f][CO[ci]]=cell; });
+  });
+  GBS.forEach(gb => {
+    if (!pivot[gb]) return;
+    Object.entries(pivot[gb]).forEach(([item, fmap]) => {
+      Object.entries(fmap).forEach(([foodKey, cmap]) => {
+        const vals = CO.map(c => { const v=cmap[c]||''; return v?v.slice(2).replace(/\t/g,' ').replace(/\n/g,' '):''; });
+        if (vals.some(v=>v)) rows.push([gb, item, foodKey, ...vals].join('\t'));
+      });
+    });
+  });
+  const blob = new Blob(['\uFEFF'+rows.join('\n')], {type:'text/tab-separated-values;charset=utf-8'});
+  const a = document.createElement('a'); a.href=URL.createObjectURL(blob);
+  const fnLabel = isAll ? '전체' : food;
+  a.download=`규제기준_${fnLabel}_${new Date().toISOString().slice(0,10)}.tsv`; a.click();
+}
+
+// 초기 렌더
+renderGbStrip('#c-gbstrip', cGbOn, renderCountry);
+renderGbStrip('#f-gbstrip', fGbOn, renderFood);
+renderCountry();
+renderFood();
+
+
+function switchRegTab(btn, panelId) {
+  document.querySelectorAll('.reg-tab').forEach(b => b.classList.remove('on'));
+  document.querySelectorAll('.reg-panel').forEach(p => p.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById(panelId).classList.add('on');
+}
+
+// 국가별 규제 패널 전환
+document.querySelectorAll('.rsw').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.rsw').forEach(x => x.classList.remove('on'));
+  document.querySelectorAll('.rpanel').forEach(x => x.classList.remove('on'));
+  b.classList.add('on');
+  document.getElementById(b.dataset.panel).classList.add('on');
+});
+
+
+}
+fetch('./data.json').then(r => {
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}).then(boot).catch(err => {
+  document.body.innerHTML = '<div style="padding:48px;font-family:-apple-system,sans-serif;max-width:520px;margin:0 auto;color:#7a2e2e">'+
+    '<h2 style="margin:0 0 12px">⚠️ 데이터를 불러올 수 없습니다</h2>'+
+    '<p style="color:#555;line-height:1.6">data.json 파일을 찾을 수 없거나 읽을 수 없습니다.<br>index.html과 data.json이 <b>같은 폴더</b>에 있는지 확인하세요.</p>'+
+    '<p style="color:#999;font-size:12px;margin-top:16px">참고: 이 페이지를 로컬 파일(file://)로 직접 열면 브라우저 보안정책 때문에 데이터를 불러오지 못할 수 있습니다. 웹서버(GitHub Pages 등)에 올려서 열어주세요.</p>'+
+    '<p style="color:#bbb;font-size:11px;margin-top:8px">' + err.message + '</p></div>';
+});
+</script>
+<button class="gototop" id="gototop" title="맨 위로 이동" aria-label="맨 위로 이동">↑</button>
+<script>
+(function(){
+  const btn = document.getElementById('gototop');
+  // 스크롤 감지 대상: 활성화된 .tscroll 컨테이너 (내부 스크롤)
+  function getActiveScroll(){
+    const v = document.querySelector('.view.on');
+    if (!v) return null;
+    return v.querySelector('.tscroll') || v.querySelector('.rpanel.on');
+  }
+  function onScroll(){
+    const el = getActiveScroll();
+    if (el && el.scrollTop > 200) btn.classList.add('show');
+    else btn.classList.remove('show');
+  }
+  // 이벤트 위임: 각 스크롤 컨테이너에 리스너 등록
+  document.querySelectorAll('.tscroll, .rpanel').forEach(el => {
+    el.addEventListener('scroll', onScroll, {passive:true});
+  });
+  btn.onclick = () => {
+    const el = getActiveScroll();
+    if (el) el.scrollTo({top:0, behavior:'smooth'});
+    // 페이지도 최상단으로 (안전장치)
+    window.scrollTo({top:0, behavior:'smooth'});
+  };
+  // 뷰 전환 시 다시 확인
+  document.querySelectorAll('.navbtn').forEach(n => {
+    n.addEventListener('click', () => setTimeout(onScroll, 100));
+  });
+})();
+</script>
+</body>
+</html>
