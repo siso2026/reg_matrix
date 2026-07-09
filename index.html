@@ -19,7 +19,15 @@ html,body{height:100%;overflow:hidden}
 body{font-family:'Pretendard','Malgun Gothic',-apple-system,system-ui,sans-serif;
   background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;font-size:14px;line-height:1.5}
 .layout{display:flex;height:100vh;overflow:hidden}
-aside{width:220px;flex:none;background:var(--nav);color:var(--navink);display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+aside{width:220px;flex:none;background:var(--nav);color:var(--navink);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow:hidden;transition:width .22s ease,padding .22s ease}
+.layout.aside-collapsed aside{width:0}
+.layout.aside-collapsed aside .brand,.layout.aside-collapsed aside .sidenav,.layout.aside-collapsed aside .sidefooter{opacity:0;pointer-events:none}
+aside .brand,aside .sidenav,aside .sidefooter{transition:opacity .15s ease;white-space:nowrap}
+.aside-toggle{position:fixed;top:16px;left:234px;z-index:60;width:30px;height:30px;border-radius:8px;
+  background:#fff;border:1px solid var(--line);color:var(--ink2);display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:14px;box-shadow:0 2px 6px rgba(0,0,0,.08);transition:left .22s ease}
+.aside-toggle:hover{border-color:var(--teal);color:var(--teal)}
+.layout.aside-collapsed .aside-toggle{left:14px}
 .brand{padding:22px 22px 18px;border-bottom:1px solid rgba(255,255,255,.08)}
 .brand .logo{font-size:18px;font-weight:800;color:#fff;letter-spacing:-.3px}
 .brand .tag{font-size:11px;color:rgba(200,220,240,.6);margin-top:2px}
@@ -149,12 +157,25 @@ span.bullet{color:var(--teal);font-weight:800;margin-right:6px;flex-shrink:0}
 
 
 /* 맨 위로 이동 버튼 */
-.gototop{position:fixed;right:22px;bottom:22px;width:46px;height:46px;border-radius:50%;
+.gototop{position:fixed;right:22px;bottom:34px;width:46px;height:46px;border-radius:50%;
   background:var(--teal);color:#fff;border:none;cursor:pointer;font-size:22px;font-weight:800;
   box-shadow:0 4px 14px rgba(43,191,176,.35);display:none;align-items:center;justify-content:center;z-index:100;
   transition:.15s}
 .gototop:hover{background:var(--teal-dk);transform:translateY(-2px);box-shadow:0 6px 18px rgba(43,191,176,.45)}
 .gototop.show{display:flex}
+
+/* 하단 고정 가로 스크롤바 — 국가별/식품유형별 비교 표가 화면보다 넓을 때
+   테이블을 끝까지 내리지 않아도 언제든 좌우로 이동할 수 있도록 화면 맨 아래 고정 */
+.hscrollbar-fixed{position:fixed;left:220px;right:0;bottom:0;height:16px;overflow-x:auto;overflow-y:hidden;
+  background:#eef2f5;border-top:1px solid var(--line);z-index:90;transition:left .22s ease;display:none}
+.hscrollbar-fixed.show{display:block}
+.layout.aside-collapsed ~ .hscrollbar-fixed{left:0}
+.hscrollbar-fixed-inner{height:1px}
+.hscrollbar-fixed::-webkit-scrollbar{height:16px}
+.hscrollbar-fixed::-webkit-scrollbar-track{background:#eef2f5}
+.hscrollbar-fixed::-webkit-scrollbar-thumb{background:var(--teal);border-radius:8px;border:4px solid #eef2f5;min-width:40px}
+.hscrollbar-fixed::-webkit-scrollbar-thumb:hover{background:var(--teal-dk)}
+.hscrollbar-fixed{scrollbar-color:var(--teal) #eef2f5;scrollbar-width:auto}
 
 /* 알레르겐 의무표시 셀 */
 td.td-alg{text-align:center;min-width:80px;max-width:120px;padding:8px 6px;background:#fafcfc}
@@ -190,6 +211,8 @@ td.td-alg-empty{background:#f7f9fa}
     출처: 기준정리 CSV
   </div>
 </aside>
+
+<button class="aside-toggle" id="asideToggle" title="사이드바 접기/펼치기" aria-label="사이드바 접기/펼치기">☰</button>
 
 <!-- VIEW1: 국가별 비교 -->
 <div class="view on" id="v-country">
@@ -420,6 +443,7 @@ function renderCountry() {
   $('#c-table').innerHTML = head + body;
   const label = isAll ? '전체 국가' : co;
   $('#c-cnt').textContent = `${label} 기준  ·  ${total.toLocaleString()}개 시험항목`;
+  if (typeof syncHScroll === 'function') setTimeout(syncHScroll, 30);
 }
 
 // 알레르겐 전용 매트릭스: Item(알레르기 유발물질) × 국가
@@ -464,6 +488,7 @@ function renderAllergenMatrix(tableSel, cntSel, q) {
 
   $(tableSel).innerHTML = head + body;
   $(cntSel).textContent = `알레르겐 국가별 매트릭스  ·  ${total.toLocaleString()}개 항목`;
+  if (typeof syncHScroll === 'function') setTimeout(syncHScroll, 30);
 }
 
 // VIEW2: 식품유형별 → 시험항목 × 국가
@@ -557,6 +582,7 @@ function renderFood() {
   $('#f-table').innerHTML = head + body;
   const label = isAll ? '전체 식품유형' : food;
   $('#f-cnt').textContent = `[${label}] 기준  ·  ${total.toLocaleString()}개 시험항목`;
+  if (typeof syncHScroll === 'function') setTimeout(syncHScroll, 30);
 }
 
 // 뷰 전환
@@ -567,7 +593,19 @@ $$('.navbtn').forEach(n => n.onclick = () => {
   $('#v-'+n.dataset.view).classList.add('on');
   if (n.dataset.view==='country') renderCountry();
   else renderFood();
+  setTimeout(syncHScroll, 50);
 });
+
+// 사이드바(G-Guideline) 접기/펼치기
+const asideToggleBtn = $('#asideToggle');
+if (asideToggleBtn) {
+  asideToggleBtn.onclick = () => {
+    $('.layout').classList.toggle('aside-collapsed');
+    asideToggleBtn.textContent = $('.layout').classList.contains('aside-collapsed') ? '»' : '☰';
+    // 사이드바 폭 변화 애니메이션이 끝난 뒤 하단 스크롤바 크기 재계산
+    setTimeout(syncHScroll, 260);
+  };
+}
 
 // Enter 검색
 $('#c-search').onkeydown = e => { if(e.key==='Enter') renderCountry(); };
@@ -640,7 +678,55 @@ fetch('./data.json').then(r => {
 });
 </script>
 <button class="gototop" id="gototop" title="맨 위로 이동" aria-label="맨 위로 이동">↑</button>
+
+<div class="hscrollbar-fixed" id="hscrollFixed">
+  <div class="hscrollbar-fixed-inner" id="hscrollFixedInner"></div>
+</div>
 <script>
+// 하단 고정 가로 스크롤바 동기화
+// - 활성화된 뷰(국가별/식품유형별 비교)의 표가 화면보다 넓을 때만 표시
+// - 표를 끝까지 스크롤하지 않아도 화면 맨 아래에서 바로 좌우 이동 가능
+function syncHScroll(){
+  const bar = document.getElementById('hscrollFixed');
+  const inner = document.getElementById('hscrollFixedInner');
+  if (!bar || !inner) return;
+  const view = document.querySelector('.view.on');
+  const tscroll = view ? view.querySelector('.tscroll') : null;
+  const table = tscroll ? tscroll.querySelector('table') : null;
+
+  if (!tscroll || !table || table.scrollWidth <= tscroll.clientWidth + 2) {
+    bar.classList.remove('show');
+    return;
+  }
+  bar.classList.add('show');
+  inner.style.width = table.scrollWidth + 'px';
+  if (Math.abs(bar.scrollLeft - tscroll.scrollLeft) > 1) bar.scrollLeft = tscroll.scrollLeft;
+
+  if (!tscroll._hscrollBound) {
+    tscroll.addEventListener('scroll', () => {
+      if (tscroll._syncing) return;
+      bar._syncing = true;
+      bar.scrollLeft = tscroll.scrollLeft;
+      bar._syncing = false;
+    }, {passive:true});
+    tscroll._hscrollBound = true;
+  }
+  if (!bar._hscrollBound) {
+    bar.addEventListener('scroll', () => {
+      if (bar._syncing) return;
+      const activeTscroll = document.querySelector('.view.on .tscroll');
+      if (!activeTscroll) return;
+      activeTscroll._syncing = true;
+      activeTscroll.scrollLeft = bar.scrollLeft;
+      activeTscroll._syncing = false;
+    }, {passive:true});
+    bar._hscrollBound = true;
+  }
+}
+window.addEventListener('resize', syncHScroll);
+// 최초 데이터 로드 및 렌더 이후 실행 (약간의 지연으로 레이아웃 안정화 대기)
+setTimeout(syncHScroll, 300);
+
 (function(){
   const btn = document.getElementById('gototop');
   // 스크롤 감지 대상: 활성화된 .tscroll 컨테이너 (내부 스크롤)
