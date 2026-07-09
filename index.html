@@ -165,17 +165,30 @@ span.bullet{color:var(--teal);font-weight:800;margin-right:6px;flex-shrink:0}
 .gototop.show{display:flex}
 
 /* 하단 고정 가로 스크롤바 — 국가별/식품유형별 비교 표가 화면보다 넓을 때
-   테이블을 끝까지 내리지 않아도 언제든 좌우로 이동할 수 있도록 화면 맨 아래 고정 */
-.hscrollbar-fixed{position:fixed;left:220px;right:0;bottom:0;height:16px;overflow-x:auto;overflow-y:hidden;
-  background:#eef2f5;border-top:1px solid var(--line);z-index:90;transition:left .22s ease;display:none}
-.hscrollbar-fixed.show{display:block}
-.layout.aside-collapsed ~ .hscrollbar-fixed{left:0}
-.hscrollbar-fixed-inner{height:1px}
-.hscrollbar-fixed::-webkit-scrollbar{height:16px}
-.hscrollbar-fixed::-webkit-scrollbar-track{background:#eef2f5}
-.hscrollbar-fixed::-webkit-scrollbar-thumb{background:var(--teal);border-radius:8px;border:4px solid #eef2f5;min-width:40px}
-.hscrollbar-fixed::-webkit-scrollbar-thumb:hover{background:var(--teal-dk)}
-.hscrollbar-fixed{scrollbar-color:var(--teal) #eef2f5;scrollbar-width:auto}
+   테이블을 끝까지 내리지 않아도 언제든 좌우로 이동할 수 있도록 화면 맨 아래 고정
+   ⚠ 브라우저 네이티브 스크롤바에 의존하지 않고 순수 div(트랙+썸)를 직접 그려서
+      브라우저/OS와 무관하게 항상 동일한 모양·동작을 보장함 */
+.hscrollbar-wrap{position:fixed;left:220px;right:0;bottom:0;height:34px;z-index:90;
+  display:none;align-items:center;gap:8px;padding:0 10px;
+  background:#eef2f5;border-top:1px solid var(--line);
+  box-shadow:0 -2px 8px rgba(0,0,0,.05);transition:left .22s ease}
+.hscrollbar-wrap.show{display:flex}
+.layout.aside-collapsed ~ .hscrollbar-wrap{left:0}
+
+.hscroll-arrow{flex:none;width:26px;height:26px;border-radius:6px;border:1px solid var(--line);
+  background:#fff;color:var(--ink2);display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:13px;font-weight:800;user-select:none}
+.hscroll-arrow:hover{border-color:var(--teal);color:var(--teal);background:var(--teal-lt)}
+.hscroll-arrow:active{transform:scale(.94)}
+
+/* 트랙: 클릭 가능한 배경 레일 */
+.hscroll-track{flex:1;height:22px;position:relative;background:#fff;
+  border:1px solid var(--line);border-radius:11px;cursor:pointer;user-select:none}
+/* 썸: 실제로 마우스/터치로 드래그하는 막대 — position:absolute로 JS가 직접 left/width를 계산해 그림 */
+.hscroll-thumb{position:absolute;top:2px;left:0;height:18px;min-width:44px;
+  background:var(--teal);border-radius:9px;cursor:grab;transition:background .1s}
+.hscroll-thumb:hover{background:var(--teal-dk)}
+.hscroll-thumb.dragging{cursor:grabbing;background:var(--teal-dk)}
 
 /* 알레르겐 의무표시 셀 */
 td.td-alg{text-align:center;min-width:80px;max-width:120px;padding:8px 6px;background:#fafcfc}
@@ -679,51 +692,148 @@ fetch('./data.json').then(r => {
 </script>
 <button class="gototop" id="gototop" title="맨 위로 이동" aria-label="맨 위로 이동">↑</button>
 
-<div class="hscrollbar-fixed" id="hscrollFixed">
-  <div class="hscrollbar-fixed-inner" id="hscrollFixedInner"></div>
+<div class="hscrollbar-wrap" id="hscrollWrap">
+  <div class="hscroll-arrow" id="hscrollLeft" title="왼쪽으로 이동" aria-label="왼쪽으로 이동">◀</div>
+  <div class="hscroll-track" id="hscrollTrack">
+    <div class="hscroll-thumb" id="hscrollThumb"></div>
+  </div>
+  <div class="hscroll-arrow" id="hscrollRight" title="오른쪽으로 이동" aria-label="오른쪽으로 이동">▶</div>
 </div>
 <script>
 // 하단 고정 가로 스크롤바 동기화
 // - 활성화된 뷰(국가별/식품유형별 비교)의 표가 화면보다 넓을 때만 표시
 // - 표를 끝까지 스크롤하지 않아도 화면 맨 아래에서 바로 좌우 이동 가능
-function syncHScroll(){
-  const bar = document.getElementById('hscrollFixed');
-  const inner = document.getElementById('hscrollFixedInner');
-  if (!bar || !inner) return;
+// 하단 가로 스크롤바 — 브라우저 네이티브 스크롤바를 쓰지 않고
+// 트랙(#hscrollTrack) 안에서 썸(#hscrollThumb)의 left/width를 JS로 직접 계산해 그린다.
+// 이렇게 하면 Chrome/Edge/Firefox/OS 종류와 무관하게 항상 동일한 모양과 동작을 보장한다.
+function getActiveTscroll(){
   const view = document.querySelector('.view.on');
-  const tscroll = view ? view.querySelector('.tscroll') : null;
-  const table = tscroll ? tscroll.querySelector('table') : null;
+  return view ? view.querySelector('.tscroll') : null;
+}
 
-  if (!tscroll || !table || table.scrollWidth <= tscroll.clientWidth + 2) {
-    bar.classList.remove('show');
+function syncHScroll(){
+  const wrap  = document.getElementById('hscrollWrap');
+  const track = document.getElementById('hscrollTrack');
+  const thumb = document.getElementById('hscrollThumb');
+  if (!wrap || !track || !thumb) return;
+
+  const tscroll = getActiveTscroll();
+  const table = tscroll ? tscroll.querySelector('table') : null;
+  const maxScroll = table ? (table.scrollWidth - tscroll.clientWidth) : 0;
+
+  if (!tscroll || !table || maxScroll <= 2) {
+    wrap.classList.remove('show');
     return;
   }
-  bar.classList.add('show');
-  inner.style.width = table.scrollWidth + 'px';
-  if (Math.abs(bar.scrollLeft - tscroll.scrollLeft) > 1) bar.scrollLeft = tscroll.scrollLeft;
+  wrap.classList.add('show');
 
-  if (!tscroll._hscrollBound) {
-    tscroll.addEventListener('scroll', () => {
-      if (tscroll._syncing) return;
-      bar._syncing = true;
-      bar.scrollLeft = tscroll.scrollLeft;
-      bar._syncing = false;
-    }, {passive:true});
-    tscroll._hscrollBound = true;
-  }
-  if (!bar._hscrollBound) {
-    bar.addEventListener('scroll', () => {
-      if (bar._syncing) return;
-      const activeTscroll = document.querySelector('.view.on .tscroll');
-      if (!activeTscroll) return;
-      activeTscroll._syncing = true;
-      activeTscroll.scrollLeft = bar.scrollLeft;
-      activeTscroll._syncing = false;
-    }, {passive:true});
-    bar._hscrollBound = true;
-  }
+  const trackW = track.clientWidth;
+  // 썸 너비: 보이는 영역 비율만큼, 단 너무 작아지지 않도록 최소 44px 보장
+  const thumbW = Math.max(44, Math.round(trackW * (tscroll.clientWidth / table.scrollWidth)));
+  const usable = Math.max(1, trackW - thumbW); // 썸이 이동 가능한 실제 트랙 길이
+  const ratio = tscroll.scrollLeft / maxScroll; // 0~1
+  const thumbLeft = Math.round(ratio * usable);
+
+  thumb.style.width = thumbW + 'px';
+  thumb.style.left = thumbLeft + 'px';
 }
 window.addEventListener('resize', syncHScroll);
+
+// 실제 표(.tscroll)가 스크롤될 때(트랙패드/휠 등) 썸 위치도 같이 갱신
+document.addEventListener('scroll', (e) => {
+  if (e.target && e.target.classList && e.target.classList.contains('tscroll')) {
+    syncHScroll();
+  }
+}, {capture:true, passive:true});
+
+// 썸 드래그 (마우스 + 터치 공통)
+(function(){
+  const track = document.getElementById('hscrollTrack');
+  const thumb = document.getElementById('hscrollThumb');
+  if (!track || !thumb) return;
+
+  let dragging = false;
+  let startClientX = 0;
+  let startThumbLeft = 0;
+
+  function pointerX(e){
+    return (e.touches && e.touches.length) ? e.touches[0].clientX : e.clientX;
+  }
+
+  function onDragStart(e){
+    const tscroll = getActiveTscroll();
+    if (!tscroll) return;
+    dragging = true;
+    thumb.classList.add('dragging');
+    startClientX = pointerX(e);
+    startThumbLeft = thumb.offsetLeft;
+    e.preventDefault();
+  }
+
+  function onDragMove(e){
+    if (!dragging) return;
+    const tscroll = getActiveTscroll();
+    const table = tscroll ? tscroll.querySelector('table') : null;
+    if (!tscroll || !table) return;
+
+    const trackW = track.clientWidth;
+    const thumbW = thumb.offsetWidth;
+    const usable = Math.max(1, trackW - thumbW);
+    const maxScroll = table.scrollWidth - tscroll.clientWidth;
+
+    const dx = pointerX(e) - startClientX;
+    let newLeft = startThumbLeft + dx;
+    newLeft = Math.max(0, Math.min(usable, newLeft));
+
+    thumb.style.left = newLeft + 'px';
+    tscroll.scrollLeft = (newLeft / usable) * maxScroll;
+  }
+
+  function onDragEnd(){
+    if (!dragging) return;
+    dragging = false;
+    thumb.classList.remove('dragging');
+  }
+
+  thumb.addEventListener('mousedown', onDragStart);
+  document.addEventListener('mousemove', onDragMove);
+  document.addEventListener('mouseup', onDragEnd);
+
+  thumb.addEventListener('touchstart', onDragStart, {passive:false});
+  document.addEventListener('touchmove', onDragMove, {passive:false});
+  document.addEventListener('touchend', onDragEnd);
+
+  // 트랙의 빈 영역을 클릭하면 그 위치로 한 번에 이동 (썸 자체 클릭은 제외)
+  track.addEventListener('click', (e) => {
+    if (e.target === thumb) return;
+    const tscroll = getActiveTscroll();
+    const table = tscroll ? tscroll.querySelector('table') : null;
+    if (!tscroll || !table) return;
+
+    const trackRect = track.getBoundingClientRect();
+    const thumbW = thumb.offsetWidth;
+    const usable = Math.max(1, track.clientWidth - thumbW);
+    const clickX = e.clientX - trackRect.left - (thumbW / 2);
+    const newLeft = Math.max(0, Math.min(usable, clickX));
+    const maxScroll = table.scrollWidth - tscroll.clientWidth;
+
+    tscroll.scrollTo({left: (newLeft / usable) * maxScroll, behavior: 'smooth'});
+  });
+})();
+
+// 좌우 화살표 버튼: 클릭할 때마다 일정 거리(240px)만큼 부드럽게 이동
+// 드래그가 익숙하지 않은 사용자도 클릭만으로 잘린 내용을 확인할 수 있도록 지원
+(function(){
+  const leftBtn = document.getElementById('hscrollLeft');
+  const rightBtn = document.getElementById('hscrollRight');
+  function step(dir){
+    const tscroll = getActiveTscroll();
+    if (!tscroll) return;
+    tscroll.scrollBy({left: dir * 240, behavior: 'smooth'});
+  }
+  if (leftBtn) leftBtn.onclick = () => step(-1);
+  if (rightBtn) rightBtn.onclick = () => step(1);
+})();
 // 최초 데이터 로드 및 렌더 이후 실행 (약간의 지연으로 레이아웃 안정화 대기)
 setTimeout(syncHScroll, 300);
 
